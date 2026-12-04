@@ -38,5 +38,8 @@
     "jest": "^29.5.0",
     "shx": "^0.3.4"
   },
-  "dependencies": {}
+  "dependencies": {
+    "@solana-mobile/guardian-client": "^0.2.0",
+    "@solana/kit": "^8.5.0"
+  }
 }

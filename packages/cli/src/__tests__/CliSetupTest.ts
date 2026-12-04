@@ -349,9 +349,10 @@ describe("CLI surface", () => {
     expect(() => validateResumeArgs(options)).not.toThrow();
   });
 
-  test("resume accepts and ignores --keypair", async () => {
+  async function runResumeAgainstPortal(guardianEnabled: boolean) {
     process.env[DEFAULT_API_KEY_ENV] = "secret";
     const procedures: string[] = [];
+    const logged: string[] = [];
     const fetchSpy = jest
       .spyOn(globalThis, "fetch")
       .mockImplementation(async (url) => {
@@ -364,12 +365,18 @@ describe("CLI surface", () => {
                 releaseId: "release-1",
                 stage: "PreparedForMint",
               }
+            : procedure === "publication.getGuardianPublishEnabled"
+            ? guardianEnabled
             : { success: true, hubspotTicketId: "ticket-1", message: "ok" };
         return new Response(JSON.stringify({ result: { data } }), {
           status: 200,
         });
       });
-    const logSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+    const logSpy = jest
+      .spyOn(console, "log")
+      .mockImplementation((message: unknown) => {
+        logged.push(String(message));
+      });
 
     try {
       await mainCli.parseAsync([
@@ -378,8 +385,6 @@ describe("CLI surface", () => {
         "resume",
         "--release-id",
         "release-1",
-        "--keypair",
-        "/nonexistent.json",
         "--local-dev",
       ]);
     } finally {
@@ -387,10 +392,29 @@ describe("CLI surface", () => {
       logSpy.mockRestore();
     }
 
+    return { procedures, output: logged.join("\n") };
+  }
+
+  test("resume needs no keypair while Guardian publishing is off", async () => {
+    const { procedures } = await runResumeAgainstPortal(false);
+
     expect(process.exitCode).toBe(0);
     expect(procedures).toEqual([
       "publication.getPublicationSession",
+      "publication.getGuardianPublishEnabled",
       "publication.submitToStore",
+    ]);
+  });
+
+  test("resume asks for the app wallet keypair while Guardian publishing is on", async () => {
+    const { procedures, output } = await runResumeAgainstPortal(true);
+
+    expect(process.exitCode).toBe(1);
+    expect(output).toContain("`--keypair` is required");
+    expect(output).toContain("app's wallet");
+    expect(procedures).toEqual([
+      "publication.getPublicationSession",
+      "publication.getGuardianPublishEnabled",
     ]);
   });
 

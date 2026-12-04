@@ -1,9 +1,11 @@
 import type {
   PublicationSession,
+  PublicationSigner,
   PublicationWorkflowLogger,
   PublicationWorkflowResult,
 } from "../types.js";
 import type { PublicationWorkflowClient } from "./contracts.js";
+import { proposeGuardianRelease, requireGuardianSigner } from "./guardian.js";
 import { logWorkflowInfo } from "./logging.js";
 import {
   checkpointAtLeast,
@@ -13,13 +15,20 @@ import { normalizePublicationSession } from "./state/session.js";
 
 /**
  * Submits the session's release to the store unless the portal already
- * recorded the submission. When `whatsNew` is omitted the portal uses the
- * release notes it stored at ingestion.
+ * recorded the submission, first proposing it to Guardian when Guardian
+ * publishing is on. `guardianEnabled` skips the portal query when the caller
+ * already made it. When `whatsNew` is omitted the portal uses the release notes
+ * it stored at ingestion.
  */
 export async function runPublicationWorkflow(
   client: PublicationWorkflowClient,
   session: PublicationSession,
-  input: { whatsNew?: string; ingestionSessionId?: string | null } = {},
+  input: {
+    whatsNew?: string;
+    ingestionSessionId?: string | null;
+    signer?: PublicationSigner;
+    guardianEnabled?: boolean;
+  } = {},
   logger?: PublicationWorkflowLogger
 ): Promise<PublicationWorkflowResult> {
   const publicationSession = normalizePublicationSession(session);
@@ -39,6 +48,23 @@ export async function runPublicationWorkflow(
     publicationStageToCheckpoint(publicationSession.stage);
 
   if (!checkpointAtLeast(checkpoint, "submitted")) {
+    const guardianEnabled =
+      input.guardianEnabled ?? (await client.getGuardianPublishEnabled());
+    if (guardianEnabled) {
+      await proposeGuardianRelease(
+        client,
+        requireGuardianSigner(input.signer),
+        releaseId,
+        logger
+      );
+    } else {
+      logWorkflowInfo(logger, "Guardian publishing is off; no proposal", {
+        step: "guardian.propose",
+        status: "complete",
+        releaseId,
+      });
+    }
+
     logWorkflowInfo(logger, "Submitting release to store", {
       step: "submit.store",
       status: "running",

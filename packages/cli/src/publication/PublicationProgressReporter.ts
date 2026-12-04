@@ -11,6 +11,7 @@ type ProgressPhaseKey =
   | 'source'
   | 'ingestion'
   | 'context'
+  | 'guardian'
   | 'submit';
 
 type ProgressPhaseState = 'pending' | 'active' | 'complete';
@@ -46,6 +47,7 @@ const PHASES: Array<{ key: ProgressPhaseKey; label: string }> = [
   { key: 'source', label: 'Prepare source' },
   { key: 'ingestion', label: 'Process APK' },
   { key: 'context', label: 'Load release context' },
+  { key: 'guardian', label: 'Propose to Guardian' },
   { key: 'submit', label: 'Submit to review' },
 ];
 
@@ -56,20 +58,23 @@ const PHASE_WEIGHT_PROFILES: Record<
   'apk-file': {
     source: 0.5,
     ingestion: 0.3,
-    context: 0.1,
-    submit: 0.1,
+    context: 0.05,
+    guardian: 0.1,
+    submit: 0.05,
   },
   'apk-url': {
     source: 0.05,
     ingestion: 0.65,
-    context: 0.15,
-    submit: 0.15,
+    context: 0.1,
+    guardian: 0.1,
+    submit: 0.1,
   },
   resume: {
     source: 0.5,
     ingestion: 0.3,
-    context: 0.1,
-    submit: 0.1,
+    context: 0.05,
+    guardian: 0.1,
+    submit: 0.05,
   },
 };
 
@@ -83,6 +88,8 @@ const STEP_PROGRESS_RANGES: Record<
   'ingestion.create': { start: 0.05, end: 0.2 },
   'ingestion.wait': { start: 0.2, end: 1 },
   'session.load': { start: 0.1, end: 1 },
+  'guardian.propose': { start: 0.05, end: 1 },
+  'guardian.submit': { start: 0.1, end: 0.9 },
   'submit.store': { start: 0.05, end: 1 },
 };
 
@@ -95,6 +102,8 @@ const STEP_TO_PHASE: Record<string, ProgressPhaseKey> = {
   'ingestion.create': 'ingestion',
   'ingestion.wait': 'ingestion',
   'session.load': 'context',
+  'guardian.propose': 'guardian',
+  'guardian.submit': 'guardian',
   'submit.store': 'submit',
 };
 
@@ -102,6 +111,7 @@ const PHASE_FINAL_STEPS: Record<ProgressPhaseKey, string[]> = {
   source: ['source.ready', 'source.upload'],
   ingestion: ['ingestion.wait'],
   context: ['session.load'],
+  guardian: ['guardian.propose'],
   submit: ['submit.store'],
 };
 
@@ -359,7 +369,7 @@ class PublicationProgressReporter {
     // A publication session exists only once the APK has been processed.
     const completedPhases: ProgressPhaseKey[] =
       stage === 'Submitted'
-        ? ['source', 'ingestion', 'context', 'submit']
+        ? ['source', 'ingestion', 'context', 'guardian', 'submit']
         : ['source', 'ingestion', 'context'];
 
     for (const phaseKey of completedPhases) {

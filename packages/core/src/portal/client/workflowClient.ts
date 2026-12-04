@@ -13,6 +13,10 @@ import type {
   PublicationGetIngestionSessionInput,
   PublicationGetSessionInput,
   PublicationIngestionSession,
+  PublicationPrepareGuardianReleaseInput,
+  PublicationPrepareGuardianReleaseResult,
+  PublicationSubmitGuardianTransactionInput,
+  PublicationSubmitGuardianTransactionResult,
   PublicationSubmitToStoreInput,
   PublicationSubmitToStoreResult,
 } from "../types.js";
@@ -334,6 +338,37 @@ export function createPortalWorkflowClient(
         translated.id
       );
       return translated;
+    },
+
+    async getGuardianPublishEnabled(): Promise<boolean> {
+      return await callPortalProcedure<boolean>(
+        config,
+        "publication.getGuardianPublishEnabled",
+        {},
+        "query"
+      );
+    },
+
+    async prepareGuardianReleaseTransactions(
+      input: PublicationPrepareGuardianReleaseInput
+    ): Promise<PublicationPrepareGuardianReleaseResult> {
+      return await callPortalProcedure<PublicationPrepareGuardianReleaseResult>(
+        config,
+        "publication.prepareGuardianReleaseTransactions",
+        input,
+        "mutation"
+      );
+    },
+
+    async submitGuardianTransaction(
+      input: PublicationSubmitGuardianTransactionInput
+    ): Promise<PublicationSubmitGuardianTransactionResult> {
+      return await callPortalProcedure<PublicationSubmitGuardianTransactionResult>(
+        config,
+        "publication.submitGuardianTransaction",
+        input,
+        "mutation"
+      );
     },
 
     async cleanupRelease(

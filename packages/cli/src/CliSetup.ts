@@ -8,6 +8,7 @@ import {
   checkForSelfUpdate,
   Constants,
   createPortalWorkflowClient,
+  parseKeypair,
   showMessage,
 } from './CliUtils.js';
 import {
@@ -24,8 +25,10 @@ import {
 import { createPublicationProgressReporter } from './publication/PublicationProgressReporter.js';
 import { extractPublicationSummaryLines } from './publication/publicationSummary.js';
 import {
+  PublishingError,
   runPublicationWorkflow,
   type PublicationResumeInput,
+  type PublicationSigner,
   type PublicationWorkflowInput,
 } from '@solana-mobile/dapp-store-publishing-tools';
 
@@ -60,7 +63,7 @@ mainCli
   )
   .option(
     '--keypair <path>',
-    'Optional and unused: publishing needs no keypair. Accepted so existing scripts keep working',
+    "Path to the app wallet's keypair. Required when Guardian publishing is on: it signs and pays for the onchain release proposal",
   )
   .addOption(new Option('--rpc-url <url>', 'Unused').hideHelp())
   .option('--local-dev', 'Allow localhost portal endpoints and skip gating')
@@ -100,7 +103,7 @@ resumeCommand
   )
   .option(
     '--keypair <path>',
-    'Optional and unused: publishing needs no keypair. Accepted so existing scripts keep working',
+    "Path to the app wallet's keypair. Required when Guardian publishing is on: it signs and pays for the onchain release proposal",
   )
   .addOption(new Option('--rpc-url <url>', 'Unused').hideHelp())
   .option('--local-dev', 'Allow localhost portal endpoints and skip gating')
@@ -129,6 +132,11 @@ mainCli.addHelpText(
     `  If unset, it defaults to ${DEFAULT_PRODUCTION_PORTAL_URL}.`,
     '  The target app must already exist in the portal.',
     '  The portal decides whether the submission is the first release for an existing app or a later update.',
+    '',
+    'Guardian:',
+    '  When Guardian publishing is on, the CLI proposes the release to the Guardian program onchain before submitting it.',
+    "  Pass --keypair with the app wallet's keypair; it signs the proposal and pays its transaction fees and rent.",
+    '  The portal relays the transactions, so no RPC URL is needed.',
     '',
     'Secrets:',
     `  Portal API key defaults to ${DEFAULT_API_KEY_ENV} or the name passed via --api-key-env.`,
@@ -191,6 +199,7 @@ async function runRootAction() {
 
     const targets = resolvePortalTargets(options);
     const apiKey = await resolveApiKey(options);
+    const signer = await loadSigner(options.keypair);
     const workflowClient = createPortalClient(targets, apiKey);
     const progress = createPublicationProgressReporter({
       title: 'Publishing version',
@@ -207,7 +216,7 @@ async function runRootAction() {
       const result = await runPublicationWorkflow({
         mode: 'new-version',
         client: workflowClient,
-        input: buildNewVersionWorkflowInput(options),
+        input: buildNewVersionWorkflowInput(options, signer),
         options: {
           logger: progress.logger,
         },
@@ -229,6 +238,7 @@ async function runResumeAction(options: ResumeCliOptions) {
 
     const targets = resolvePortalTargets(options);
     const apiKey = await resolveApiKey(options);
+    const signer = await loadSigner(options.keypair);
     const workflowClient = createPortalClient(targets, apiKey);
     const progress = createPublicationProgressReporter({
       title: 'Resuming publication',
@@ -245,7 +255,7 @@ async function runResumeAction(options: ResumeCliOptions) {
       const result = await runPublicationWorkflow({
         mode: 'resume',
         client: workflowClient,
-        input: buildResumeWorkflowInput(options),
+        input: buildResumeWorkflowInput(options, signer),
         options: {
           logger: progress.logger,
         },
@@ -269,20 +279,24 @@ function createPortalClient(targets: ResolvedPortalTargets, apiKey: string) {
 
 function buildNewVersionWorkflowInput(
   options: NewVersionCliOptions,
+  signer: PublicationSigner | undefined,
 ): PublicationWorkflowInput {
   return {
     source: buildPublicationSource(options),
     whatsNew: options.whatsNew ?? '',
     idempotencyKey: options.idempotencyKey ?? randomUUID(),
+    signer,
   };
 }
 
 function buildResumeWorkflowInput(
   options: ResumeCliOptions,
+  signer: PublicationSigner | undefined,
 ): PublicationResumeInput {
   return {
     publicationSessionId: resolveResumeSessionId(options),
     releaseId: resolveResumeReleaseId(options),
+    signer,
   };
 }
 
@@ -368,6 +382,21 @@ function resolveResumeSessionId(options: ResumeCliOptions): string | undefined {
   return options.sessionId ?? options.resumeSession;
 }
 
+async function loadSigner(
+  keypairPath?: string,
+): Promise<PublicationSigner | undefined> {
+  if (!keypairPath) {
+    return undefined;
+  }
+
+  const signer = await parseKeypair(keypairPath);
+  if (!signer) {
+    throw new Error('Failed to load the signer keypair.');
+  }
+
+  return signer;
+}
+
 function hasPublicationInputs(options: NewVersionCliOptions): boolean {
   return Boolean(
     options.apkFile ||
@@ -392,7 +421,11 @@ async function runWithUserFacingErrors(block: () => Promise<void>) {
     await block();
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : 'An unexpected error occurred';
+      error instanceof PublishingError && error.code === 'SIGNER_REQUIRED'
+        ? "Guardian publishing is on, so `--keypair` is required. Pass the keypair of the app's wallet: it signs and pays for the onchain release proposal."
+        : error instanceof Error
+          ? error.message
+          : 'An unexpected error occurred';
     showMessage('Error', message, 'error');
     process.exitCode = 1;
   }

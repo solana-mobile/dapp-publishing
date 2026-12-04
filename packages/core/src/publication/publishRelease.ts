@@ -1,6 +1,7 @@
 import type { PortalClientConfig } from "../portal/client/types.js";
 import { createPortalWorkflowClient } from "../portal/client/workflowClient.js";
 import type {
+  PublicationSigner,
   PublicationSource,
   PublicationWorkflowLogger,
   PublicationWorkflowResult,
@@ -43,12 +44,16 @@ export type PublishReleaseInput = {
   source: PublicationSource;
   whatsNew: string;
   idempotencyKey?: string;
+  /** The app's wallet. Required when Guardian publishing is on. */
+  signer?: PublicationSigner;
   logger?: PublicationWorkflowLogger;
 };
 
 /**
- * Uploads the APK, waits for the portal to process it, and submits the
- * release to the store.
+ * Uploads the APK, waits for the portal to process it, proposes the release
+ * to Guardian when Guardian publishing is on, and submits the release to the
+ * store. Throws a `SIGNER_REQUIRED` `PublishingError` before uploading when
+ * Guardian publishing is on and no signer is given.
  */
 export async function publishRelease(
   input: PublishReleaseInput
@@ -59,6 +64,7 @@ export async function publishRelease(
     source: input.source,
     whatsNew: input.whatsNew,
     idempotencyKey: input.idempotencyKey,
+    signer: input.signer,
   });
 }
 
@@ -66,10 +72,15 @@ export type ResumeReleaseInput = {
   client: PortalClient;
   releaseId?: string;
   sessionId?: string;
+  /** The app's wallet. Required when Guardian publishing is on. */
+  signer?: PublicationSigner;
   logger?: PublicationWorkflowLogger;
 };
 
-/** Submits a release whose publication session stopped before store submission. */
+/**
+ * Submits a release whose publication session stopped before store
+ * submission, proposing it to Guardian first when Guardian publishing is on.
+ */
 export async function resumeRelease(
   input: ResumeReleaseInput
 ): Promise<PublicationWorkflowResult> {
@@ -78,5 +89,6 @@ export async function resumeRelease(
   }).resumePublication({
     releaseId: input.releaseId,
     publicationSessionId: input.sessionId,
+    signer: input.signer,
   });
 }

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { PublishingError } from "../../errors.js";
 import type {
   PublicationCleanupReleaseResult,
   PublicationGetSessionInput,
@@ -13,6 +14,7 @@ import type {
   PublicationWorkflowPollOptions,
 } from "./contracts.js";
 import { runPublicationWorkflow } from "./execution.js";
+import { requireGuardianSigner } from "./guardian.js";
 import { waitForIngestionSessionReady } from "./ingestion.js";
 import { logWorkflowInfo } from "./logging.js";
 import { normalizePublicationSession } from "./state/session.js";
@@ -112,7 +114,7 @@ async function recoverPublicationResult(
   return runPublicationWorkflow(
     client,
     publicationSession,
-    { whatsNew: input.whatsNew },
+    { whatsNew: input.whatsNew, signer: input.signer },
     options.logger
   );
 }
@@ -170,6 +172,11 @@ export const createPublicationWorkflow = (
     async startPublication(input: PublicationWorkflowInput) {
       let createdReleaseId: string | undefined;
       let createdIngestionSessionId: string | undefined;
+
+      const guardianEnabled = await client.getGuardianPublishEnabled();
+      if (guardianEnabled) {
+        requireGuardianSigner(input.signer);
+      }
 
       try {
         logWorkflowInfo(options.logger, "Preparing publication source", {
@@ -249,10 +256,22 @@ export const createPublicationWorkflow = (
         return await runPublicationWorkflow(
           client,
           publicationSession,
-          { whatsNew: input.whatsNew, ingestionSessionId: readySession.id },
+          {
+            whatsNew: input.whatsNew,
+            ingestionSessionId: readySession.id,
+            signer: input.signer,
+            guardianEnabled,
+          },
           options.logger
         );
       } catch (error) {
+        if (
+          error instanceof PublishingError &&
+          error.code === "GUARDIAN_PROPOSAL_FAILED"
+        ) {
+          throw error;
+        }
+
         const normalizedError = normalizeWorkflowError(error);
 
         if (!createdReleaseId && createdIngestionSessionId) {
@@ -340,7 +359,7 @@ export const createPublicationWorkflow = (
       return runPublicationWorkflow(
         client,
         publicationSession,
-        {},
+        { signer: input.signer },
         options.logger
       );
     },

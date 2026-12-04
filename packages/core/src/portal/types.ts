@@ -1,3 +1,5 @@
+import type { TransactionPartialSigner } from '@solana/kit';
+
 export type PublicationSource =
   | {
       kind: 'portalUpload';
@@ -283,6 +285,39 @@ export type PublicationSubmitToStoreInput = {
   criticalUpdate?: boolean;
   testingInstructions?: string;
   isResubmission?: boolean;
+};
+
+/** Signs Guardian proposal transactions as the app's wallet: their fee payer, funder and authority. */
+export type PublicationSigner = TransactionPartialSigner;
+
+/** Input for `publication.prepareGuardianReleaseTransactions`. */
+export type PublicationPrepareGuardianReleaseInput = {
+  releaseId: string;
+  /** Address of the app's wallet; it pays for and signs every transaction. */
+  proposerAddress: string;
+};
+
+/** Output of `publication.prepareGuardianReleaseTransactions`. */
+export type PublicationPrepareGuardianReleaseResult = {
+  /**
+   * The next batch toward the proposal, as base64 serialized unsigned legacy
+   * transactions that do not depend on each other. Empty once the release is
+   * proposed.
+   */
+  transactions: string[];
+};
+
+/** Input for `publication.submitGuardianTransaction`. */
+export type PublicationSubmitGuardianTransactionInput = {
+  releaseId: string;
+  /** Base64 serialized signed transaction. */
+  signedTransaction: string;
+};
+
+/** Output of `publication.submitGuardianTransaction`. */
+export type PublicationSubmitGuardianTransactionResult = {
+  /** Base58 signature of the landed transaction. */
+  transactionSignature: string;
 };
 
 export type PublicationWorkflowResult = {

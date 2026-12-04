@@ -66,10 +66,15 @@ importers:
   packages/core:
     specifiers:
       '@jest/globals': ^29.5.0
+      '@solana-mobile/guardian-client': ^0.2.0
+      '@solana/kit': ^8.5.0
       '@swc/jest': ^0.2.26
       '@types/jest': ^29.5.1
       jest: ^29.5.0
       shx: ^0.3.4
+    dependencies:
+      '@solana-mobile/guardian-client': 0.2.0_@solana+kit@8.6.0
+      '@solana/kit': 8.6.0
     devDependencies:
       '@jest/globals': 29.7.0
       '@swc/jest': 0.2.39
@@ -839,6 +844,773 @@ packages:
       '@sinonjs/commons': 3.0.1
     dev: true
 
+  /@solana-mobile/guardian-client/0.2.0_@solana+kit@8.6.0:
+    resolution: {integrity: sha512-a0+3LP3O1X1aTkK/oUWHnBTuPp+QRtCUo4cbt8oOmradUlQ+/1cYJC8dcffVlc0n3+Op7dQR2K34X1DgAT7dYA==}
+    peerDependencies:
+      '@solana/kit': ^8.5.0
+    dependencies:
+      '@solana/kit': 8.6.0
+      '@solana/program-client-core': 8.6.0
+    transitivePeerDependencies:
+      - fastestsmallesttextencoderdecoder
+      - typescript
+    dev: false
+
+  /@solana/accounts/8.6.0:
+    resolution: {integrity: sha512-yIcrKjbUXzs1K6KkcRJfAHFOsn8Jpp9AeczcHOHQoBv11AxHM5KmdCTv8rnv7OObq696sd3gpbamVxtqnL0meQ==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/addresses': 8.6.0
+      '@solana/codecs-core': 8.6.0
+      '@solana/codecs-strings': 8.6.0
+      '@solana/errors': 8.6.0
+      '@solana/rpc-spec': 8.6.0
+      '@solana/rpc-types': 8.6.0
+    transitivePeerDependencies:
+      - fastestsmallesttextencoderdecoder
+    dev: false
+
+  /@solana/addresses/8.6.0:
+    resolution: {integrity: sha512-V30spa+zKsY7i4elEEOZQB/1xpRc0CzbSypI/yTZwj/Bg1o09T6A+pflMDTBoIWH3sglmigdK1jApEOOA7Bypg==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/assertions': 8.6.0
+      '@solana/codecs-core': 8.6.0
+      '@solana/codecs-strings': 8.6.0
+      '@solana/errors': 8.6.0
+      '@solana/nominal-types': 8.6.0
+    transitivePeerDependencies:
+      - fastestsmallesttextencoderdecoder
+    dev: false
+
+  /@solana/assertions/8.6.0:
+    resolution: {integrity: sha512-zQFbZoPFE3GqBw/7JyZxaH5t/Ibm7eHOmOfRI542/zz0BHWSnMkR0N5aSndPJd9creMUP+mFtX8hAr6bZ6rDBg==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/errors': 8.6.0
+    dev: false
+
+  /@solana/codecs-core/8.6.0:
+    resolution: {integrity: sha512-1N2XZ1yCJGmdTE3g5Fh6/UOE6y46qing+7CZpxfrgB4Q+1l+R/d0z4G15IpQUNl3vzqML8CFF791f/A1XSVmJA==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/errors': 8.6.0
+    dev: false
+
+  /@solana/codecs-data-structures/8.6.0:
+    resolution: {integrity: sha512-BLwclFSLVqugUktXucjGfpUFSaX4V7payjSi6x0DDdLs6PaFfjiH3ykQPV5QRkTeOlf0xC6dOMUUntDhYzVyGw==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/codecs-core': 8.6.0
+      '@solana/codecs-numbers': 8.6.0
+      '@solana/errors': 8.6.0
+    dev: false
+
+  /@solana/codecs-numbers/8.6.0:
+    resolution: {integrity: sha512-GRIArvWJiYxH5w1RMKn7IOCLy0uYB/WRT2kFW/uyXHzL1VNFyud2BIzG0D3iM+AxTd85SdS/x93aV7NEw0mTOQ==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/codecs-core': 8.6.0
+      '@solana/errors': 8.6.0
+    dev: false
+
+  /@solana/codecs-strings/8.6.0:
+    resolution: {integrity: sha512-bLS/o5NdCRb9xj23zLACPjxYvDhdjvSDH4XoBAmQ1CPn3cDvVqVvAz0T41Bs/LMykhamkmpqTcWLoTOVqjTz3w==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      fastestsmallesttextencoderdecoder: ^1.0.22
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      fastestsmallesttextencoderdecoder:
+        optional: true
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/codecs-core': 8.6.0
+      '@solana/codecs-numbers': 8.6.0
+      '@solana/errors': 8.6.0
+    dev: false
+
+  /@solana/codecs/8.6.0:
+    resolution: {integrity: sha512-7vUVLdYlTay3rsijiBPN4g992V8RXbgY2DNAXrsE6eHFnwaX8gzdDNASgF4Z0mbgNC026qdLG6LTY4l16tvE8g==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/codecs-core': 8.6.0
+      '@solana/codecs-data-structures': 8.6.0
+      '@solana/codecs-numbers': 8.6.0
+      '@solana/codecs-strings': 8.6.0
+      '@solana/fixed-points': 8.6.0
+      '@solana/options': 8.6.0
+    transitivePeerDependencies:
+      - fastestsmallesttextencoderdecoder
+    dev: false
+
+  /@solana/errors/8.6.0:
+    resolution: {integrity: sha512-viHL51ymR1HZB7ZTp0ESkLOyHCa4bPfok9dvRYbMmYokY5ys1xinISKHUhcOHsg9zbuAWBRJUOnZRWAPbb4+yA==}
+    engines: {node: '>=20.18.0'}
+    hasBin: true
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      chalk: 5.6.2
+      commander: 15.0.0
+    dev: false
+
+  /@solana/fast-stable-stringify/8.6.0:
+    resolution: {integrity: sha512-PVuzLesqjvuW1qeg0brkUtpRnQYCLS0mB7SsFu+iio+dxFzbrrHzkSYVoUBEEbjXysCq1L350Frs1+v7CEsXGQ==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dev: false
+
+  /@solana/fixed-points/8.6.0:
+    resolution: {integrity: sha512-yS0XIHwWETtTjAgUHPhpQpcigPvC6phba3vW7rvVPSvVz1FhxNki82ojyl1pISglK7IkUTYcGhaXDhsY/oz8rQ==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/codecs-core': 8.6.0
+      '@solana/errors': 8.6.0
+    dev: false
+
+  /@solana/functional/8.6.0:
+    resolution: {integrity: sha512-greLf2tiMJ5oWaSdp3zkAcUF3sIG3CU1UssxoMYNHy/xywbZifKnOl5syQjKY1XdYPZZmLAWJBFYCkzVns5bxA==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dev: false
+
+  /@solana/instruction-plans/8.6.0:
+    resolution: {integrity: sha512-hq1bLZStauHKmwHWheCoF9UxcFlJsYm9X4saUj4llkJl6GmTrDTmeiE93mJngz4GO6cAkm65D/AjYRcp69jUVw==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/errors': 8.6.0
+      '@solana/instructions': 8.6.0
+      '@solana/keys': 8.6.0
+      '@solana/promises': 8.6.0
+      '@solana/transaction-messages': 8.6.0
+      '@solana/transactions': 8.6.0
+    transitivePeerDependencies:
+      - fastestsmallesttextencoderdecoder
+    dev: false
+
+  /@solana/instructions/8.6.0:
+    resolution: {integrity: sha512-1mXhgf5XaIJir02TgkUwzNRJs8mCCRRRsW45ZwqCp66bnIxmxEy3a91twgGXvBfE6dvzzg3TNSjcfqGQ/ADBog==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/codecs-core': 8.6.0
+      '@solana/errors': 8.6.0
+    dev: false
+
+  /@solana/keys/8.6.0:
+    resolution: {integrity: sha512-vxj3zmcHfY0EqDSJR8nn7w/qQAdCG3uSyGGcIfLgf/ZhVUgVDYDUyUqrxSL5DxAs64czhSu+ufRh7B5AKwMtaQ==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/assertions': 8.6.0
+      '@solana/codecs-core': 8.6.0
+      '@solana/codecs-strings': 8.6.0
+      '@solana/errors': 8.6.0
+      '@solana/nominal-types': 8.6.0
+      '@solana/promises': 8.6.0
+    transitivePeerDependencies:
+      - fastestsmallesttextencoderdecoder
+    dev: false
+
+  /@solana/kit/8.6.0:
+    resolution: {integrity: sha512-UaigU+LiTzkU237FxfiJhxufvEfb1J02djJOnGpSz1GAjZtbZ8oc4EkQ1bS4sHewSRyR9RUk6yhBb5bLHG0w4w==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/accounts': 8.6.0
+      '@solana/addresses': 8.6.0
+      '@solana/codecs': 8.6.0
+      '@solana/errors': 8.6.0
+      '@solana/functional': 8.6.0
+      '@solana/instruction-plans': 8.6.0
+      '@solana/instructions': 8.6.0
+      '@solana/keys': 8.6.0
+      '@solana/offchain-messages': 8.6.0
+      '@solana/plugin-core': 8.6.0
+      '@solana/plugin-interfaces': 8.6.0
+      '@solana/program-client-core': 8.6.0
+      '@solana/programs': 8.6.0
+      '@solana/promises': 8.6.0
+      '@solana/rpc': 8.6.0
+      '@solana/rpc-api': 8.6.0
+      '@solana/rpc-parsed-types': 8.6.0
+      '@solana/rpc-spec-types': 8.6.0
+      '@solana/rpc-subscriptions': 8.6.0
+      '@solana/rpc-types': 8.6.0
+      '@solana/signers': 8.6.0
+      '@solana/subscribable': 8.6.0
+      '@solana/sysvars': 8.6.0
+      '@solana/transaction-confirmation': 8.6.0
+      '@solana/transaction-introspection': 8.6.0
+      '@solana/transaction-messages': 8.6.0
+      '@solana/transactions': 8.6.0
+    transitivePeerDependencies:
+      - bufferutil
+      - fastestsmallesttextencoderdecoder
+      - utf-8-validate
+    dev: false
+
+  /@solana/nominal-types/8.6.0:
+    resolution: {integrity: sha512-uuRReiuEWfTTwtlJNvTSStuHrDF45Itl2k3BGg/4kHWxqUdtS5u4PK4bMgzoPWoyPorDj5y6TEMa+MydM5D7Sg==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dev: false
+
+  /@solana/offchain-messages/8.6.0:
+    resolution: {integrity: sha512-VFic3fotmL9fIjs7Amk402CMWLeWwhNQvAF9cyZO++x42oU2FNeTe27rxfgFLYPaIHaRonlII+5pmsHQHA240Q==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/addresses': 8.6.0
+      '@solana/codecs-core': 8.6.0
+      '@solana/codecs-data-structures': 8.6.0
+      '@solana/codecs-numbers': 8.6.0
+      '@solana/codecs-strings': 8.6.0
+      '@solana/errors': 8.6.0
+      '@solana/keys': 8.6.0
+      '@solana/nominal-types': 8.6.0
+    transitivePeerDependencies:
+      - fastestsmallesttextencoderdecoder
+    dev: false
+
+  /@solana/options/8.6.0:
+    resolution: {integrity: sha512-WFsTtIQukNGGHRImcmn8Se8o6A4vu4wY0fuLSeB/L7C45FPoQI2fTIud6hf9g2fum0dR3U0pFNIciwQjlVq2LA==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/codecs-core': 8.6.0
+      '@solana/codecs-data-structures': 8.6.0
+      '@solana/codecs-numbers': 8.6.0
+      '@solana/codecs-strings': 8.6.0
+      '@solana/errors': 8.6.0
+    transitivePeerDependencies:
+      - fastestsmallesttextencoderdecoder
+    dev: false
+
+  /@solana/plugin-core/8.6.0:
+    resolution: {integrity: sha512-wvjpR66FreDxDXfF5RrIay7aXW+JfcmSj1TiDu+rUyWaV1Xu390E/KKL3dM6OfkIOtP66H9M9w1XihB8syMkfg==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dev: false
+
+  /@solana/plugin-interfaces/8.6.0:
+    resolution: {integrity: sha512-ta+JYsKD7GMUoBLbeE1nYKDPN9nOwQN1y04xR4tbyfDbNsGLPz3fTKH8Y48bOs552sW4OcUB8F3pGVZefqPyWg==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/accounts': 8.6.0
+      '@solana/addresses': 8.6.0
+      '@solana/instruction-plans': 8.6.0
+      '@solana/keys': 8.6.0
+      '@solana/rpc-spec': 8.6.0
+      '@solana/rpc-subscriptions-spec': 8.6.0
+      '@solana/rpc-types': 8.6.0
+      '@solana/signers': 8.6.0
+      '@solana/transactions': 8.6.0
+    transitivePeerDependencies:
+      - fastestsmallesttextencoderdecoder
+    dev: false
+
+  /@solana/program-client-core/8.6.0:
+    resolution: {integrity: sha512-e6Wx2Y2UrQ0dPB6hndVcyUXQwBt9/DLr8k2P7tRgW0JNVhHNylZQ6aYQAqxZzS8Z92gGz7l3XL+r9tCLKBkIVw==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/accounts': 8.6.0
+      '@solana/addresses': 8.6.0
+      '@solana/codecs-core': 8.6.0
+      '@solana/errors': 8.6.0
+      '@solana/instruction-plans': 8.6.0
+      '@solana/instructions': 8.6.0
+      '@solana/plugin-interfaces': 8.6.0
+      '@solana/rpc-api': 8.6.0
+      '@solana/signers': 8.6.0
+    transitivePeerDependencies:
+      - fastestsmallesttextencoderdecoder
+    dev: false
+
+  /@solana/programs/8.6.0:
+    resolution: {integrity: sha512-JKGtqXtiT4zon7xZkmys2G1/HchwbNjzbP+E+0Rp/Cko+svB9w9SE2PROEVJZS8UH98lbi1epjsHYAgESamwvg==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/addresses': 8.6.0
+      '@solana/errors': 8.6.0
+    transitivePeerDependencies:
+      - fastestsmallesttextencoderdecoder
+    dev: false
+
+  /@solana/promises/8.6.0:
+    resolution: {integrity: sha512-HLlAMwXnEyhg9HxVJGDlWgFlM4QUt/Qq0nL69bbC7COCHhUQFRcKLq5uIbaXPy7FNJlNBSTTCBZwI0IK9up0SQ==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dev: false
+
+  /@solana/rpc-api/8.6.0:
+    resolution: {integrity: sha512-NFHtOB9z4HyV8frN84o+d9jKj5luRzrySZJLgwMgcG/Q2fWahTDrP+ZqRKLmqibvFBg/fwhcxl77+TfKZjpvhA==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/addresses': 8.6.0
+      '@solana/codecs-core': 8.6.0
+      '@solana/codecs-strings': 8.6.0
+      '@solana/errors': 8.6.0
+      '@solana/keys': 8.6.0
+      '@solana/rpc-parsed-types': 8.6.0
+      '@solana/rpc-spec': 8.6.0
+      '@solana/rpc-transformers': 8.6.0
+      '@solana/rpc-types': 8.6.0
+      '@solana/transaction-messages': 8.6.0
+      '@solana/transactions': 8.6.0
+    transitivePeerDependencies:
+      - fastestsmallesttextencoderdecoder
+    dev: false
+
+  /@solana/rpc-parsed-types/8.6.0:
+    resolution: {integrity: sha512-wZKtQOS3RdHZqJ3ycpdibup31tfbY6lHYGUKjmzeF6N2E2y7WEpB7qiEr9AMBB00mDUtorcqBMpOli6PyT4Gog==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dev: false
+
+  /@solana/rpc-spec-types/8.6.0:
+    resolution: {integrity: sha512-6+2F2BN2CXp4g7cnvLp2mRo/XwdN5At7f3HbdEablxNe1UvI5S8WIEY3l/Y+nh2NQIaEVz9fLjmTYV+UfZNzEg==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/errors': 8.6.0
+    dev: false
+
+  /@solana/rpc-spec/8.6.0:
+    resolution: {integrity: sha512-V1c+r6HXTb/nCEl5SHKLPzzb6aMEbr0lFOcgjEX8TQ8fE6ZlLzNz3tKvcgbBlOJCeyVXSrcNl3tv8i8xNp+n/g==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/errors': 8.6.0
+      '@solana/rpc-spec-types': 8.6.0
+      '@solana/subscribable': 8.6.0
+    dev: false
+
+  /@solana/rpc-subscriptions-api/8.6.0:
+    resolution: {integrity: sha512-Cbyi0ZpwNCcxRgjjc1vKVWBdwNOAKGT1VjryfQU/FDySUo2Lg8u5LUsJb6d53QD5dhEU+0nooxfBmRUUyebZug==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/addresses': 8.6.0
+      '@solana/keys': 8.6.0
+      '@solana/rpc-subscriptions-spec': 8.6.0
+      '@solana/rpc-transformers': 8.6.0
+      '@solana/rpc-types': 8.6.0
+      '@solana/transaction-messages': 8.6.0
+      '@solana/transactions': 8.6.0
+    transitivePeerDependencies:
+      - fastestsmallesttextencoderdecoder
+    dev: false
+
+  /@solana/rpc-subscriptions-channel-websocket/8.6.0:
+    resolution: {integrity: sha512-k1UmMiIJFeo7wAUTiqg7Ni6gdsJAd65D3Wxqdtf5iBX9TjkvWGrL3KXdJq2ZzS1c9eqd220W0v7fkFTA8tfX5Q==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/errors': 8.6.0
+      '@solana/functional': 8.6.0
+      '@solana/rpc-subscriptions-spec': 8.6.0
+      '@solana/subscribable': 8.6.0
+      ws: 8.23.1
+    transitivePeerDependencies:
+      - bufferutil
+      - utf-8-validate
+    dev: false
+
+  /@solana/rpc-subscriptions-spec/8.6.0:
+    resolution: {integrity: sha512-m7lBQS9hgzWN1ZI+JUy5rV8ctG7oy0WbGHoj4vevB4esK2SYUyI0eQB4GrQhVwGnkyTxATS/R91ZZzWYDKGXlg==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/errors': 8.6.0
+      '@solana/promises': 8.6.0
+      '@solana/rpc-spec-types': 8.6.0
+      '@solana/subscribable': 8.6.0
+    dev: false
+
+  /@solana/rpc-subscriptions/8.6.0:
+    resolution: {integrity: sha512-ZaoFtiKg25KqYykBslB8TDWqfm7S162FyTJvFI0HL0U94K1O675IG2h913mes3voatigpqLneFxkNrVs5yE7tA==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/errors': 8.6.0
+      '@solana/fast-stable-stringify': 8.6.0
+      '@solana/functional': 8.6.0
+      '@solana/promises': 8.6.0
+      '@solana/rpc-spec-types': 8.6.0
+      '@solana/rpc-subscriptions-api': 8.6.0
+      '@solana/rpc-subscriptions-channel-websocket': 8.6.0
+      '@solana/rpc-subscriptions-spec': 8.6.0
+      '@solana/rpc-transformers': 8.6.0
+      '@solana/rpc-types': 8.6.0
+      '@solana/subscribable': 8.6.0
+    transitivePeerDependencies:
+      - bufferutil
+      - fastestsmallesttextencoderdecoder
+      - utf-8-validate
+    dev: false
+
+  /@solana/rpc-transformers/8.6.0:
+    resolution: {integrity: sha512-aSfctQeLTszEQdNGDrPWbi/7voJYrYo/rvIZRDbokYQRDwMuphw7kENGdwaQB7A9XSX0tsPe+dKkbxjWf0Druw==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/errors': 8.6.0
+      '@solana/functional': 8.6.0
+      '@solana/nominal-types': 8.6.0
+      '@solana/rpc-spec-types': 8.6.0
+      '@solana/rpc-types': 8.6.0
+    transitivePeerDependencies:
+      - fastestsmallesttextencoderdecoder
+    dev: false
+
+  /@solana/rpc-transport-http/8.6.0:
+    resolution: {integrity: sha512-jr7ef/UOIO7bRjI7DEXji3J7nCFO3jIYPGw3L0fyF7VEJox9Bh8TNHsn9G9jv1kqdwkUnFrPPWVMvmAWQwSmvg==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/errors': 8.6.0
+      '@solana/rpc-spec': 8.6.0
+      '@solana/rpc-spec-types': 8.6.0
+      undici-types: 8.14.1
+    dev: false
+
+  /@solana/rpc-types/8.6.0:
+    resolution: {integrity: sha512-gg05ZjZq8sFcf0JKO6/MQ1oYSFQuT5SU51dhirGjfl8UCxX/Q6ocsUgzb9a/zPNrRsXJkduaZF1bARah7MrrYw==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/addresses': 8.6.0
+      '@solana/codecs-core': 8.6.0
+      '@solana/codecs-numbers': 8.6.0
+      '@solana/codecs-strings': 8.6.0
+      '@solana/errors': 8.6.0
+      '@solana/fixed-points': 8.6.0
+      '@solana/nominal-types': 8.6.0
+    transitivePeerDependencies:
+      - fastestsmallesttextencoderdecoder
+    dev: false
+
+  /@solana/rpc/8.6.0:
+    resolution: {integrity: sha512-u5dg96ThDVAeklC9vtVpuYL7wRqkyolm++qYKd6yL7tPRdKZNxdGHbFHQR2qIcMQ0oVfEA9tGnQhplj+6Yt/0g==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/errors': 8.6.0
+      '@solana/fast-stable-stringify': 8.6.0
+      '@solana/functional': 8.6.0
+      '@solana/rpc-api': 8.6.0
+      '@solana/rpc-spec': 8.6.0
+      '@solana/rpc-spec-types': 8.6.0
+      '@solana/rpc-transformers': 8.6.0
+      '@solana/rpc-transport-http': 8.6.0
+      '@solana/rpc-types': 8.6.0
+    transitivePeerDependencies:
+      - fastestsmallesttextencoderdecoder
+    dev: false
+
+  /@solana/signers/8.6.0:
+    resolution: {integrity: sha512-q8FNQfGnMsHc7VLBhh+TwsMfodiYtYhoTqNj6lDIP2bz93l173rzcZWSRH/hg/7ksFdhHuV4nEkWj0L65N0S0Q==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/addresses': 8.6.0
+      '@solana/codecs-core': 8.6.0
+      '@solana/errors': 8.6.0
+      '@solana/instruction-plans': 8.6.0
+      '@solana/instructions': 8.6.0
+      '@solana/keys': 8.6.0
+      '@solana/nominal-types': 8.6.0
+      '@solana/offchain-messages': 8.6.0
+      '@solana/transaction-messages': 8.6.0
+      '@solana/transactions': 8.6.0
+    transitivePeerDependencies:
+      - fastestsmallesttextencoderdecoder
+    dev: false
+
+  /@solana/subscribable/8.6.0:
+    resolution: {integrity: sha512-z6qRloUTxoI459dUV2K/HQZO1HYuP5f6NQxXxd25TtM2TDpnjOzoO3pJAlOZP3cwXGgtGk6UWmMEY1a4j0TILw==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/errors': 8.6.0
+      '@solana/promises': 8.6.0
+    dev: false
+
+  /@solana/sysvars/8.6.0:
+    resolution: {integrity: sha512-oAIVThVcZr2qDwdvc3Fx+CKCbG1d4VwwRDXbu/tDKVDUIZXDWoTP//BX0u1FimkuirMHHW9Sl+AsSGFba0KPew==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/accounts': 8.6.0
+      '@solana/codecs-core': 8.6.0
+      '@solana/codecs-data-structures': 8.6.0
+      '@solana/codecs-numbers': 8.6.0
+      '@solana/errors': 8.6.0
+      '@solana/rpc-types': 8.6.0
+    transitivePeerDependencies:
+      - fastestsmallesttextencoderdecoder
+    dev: false
+
+  /@solana/transaction-confirmation/8.6.0:
+    resolution: {integrity: sha512-kd7LwN1k6L+k9jXMjzm6KqGDuUsETZ1pWMnWY7ZT+1bDjRPbki/RylQc+2CIF7YYphT5GIloTmUziAAmhyw4eQ==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/addresses': 8.6.0
+      '@solana/codecs-strings': 8.6.0
+      '@solana/errors': 8.6.0
+      '@solana/keys': 8.6.0
+      '@solana/promises': 8.6.0
+      '@solana/rpc': 8.6.0
+      '@solana/rpc-subscriptions': 8.6.0
+      '@solana/rpc-types': 8.6.0
+      '@solana/transaction-messages': 8.6.0
+      '@solana/transactions': 8.6.0
+    transitivePeerDependencies:
+      - bufferutil
+      - fastestsmallesttextencoderdecoder
+      - utf-8-validate
+    dev: false
+
+  /@solana/transaction-introspection/8.6.0:
+    resolution: {integrity: sha512-/7MYRLnM7AF0983oaicjhvWWQEdeFgknBiKG5LVFd8WT68m5vL18d7/fZHkvsA41zWkIIrRVuh0PM4COeENNlQ==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/addresses': 8.6.0
+      '@solana/codecs-core': 8.6.0
+      '@solana/codecs-strings': 8.6.0
+      '@solana/errors': 8.6.0
+      '@solana/instructions': 8.6.0
+      '@solana/rpc-types': 8.6.0
+      '@solana/transaction-messages': 8.6.0
+      '@solana/transactions': 8.6.0
+    transitivePeerDependencies:
+      - fastestsmallesttextencoderdecoder
+    dev: false
+
+  /@solana/transaction-messages/8.6.0:
+    resolution: {integrity: sha512-Zb7mB8Xu+AXaNiSmgghsyliGNoi7HO4hKdyQC0Qth4hW9QOBMdjSJ687KIUwsAzDSVXwdIbsnkUPpwCl1fcMdw==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/addresses': 8.6.0
+      '@solana/codecs-core': 8.6.0
+      '@solana/codecs-data-structures': 8.6.0
+      '@solana/codecs-numbers': 8.6.0
+      '@solana/errors': 8.6.0
+      '@solana/functional': 8.6.0
+      '@solana/instructions': 8.6.0
+      '@solana/nominal-types': 8.6.0
+      '@solana/rpc-types': 8.6.0
+    transitivePeerDependencies:
+      - fastestsmallesttextencoderdecoder
+    dev: false
+
+  /@solana/transactions/8.6.0:
+    resolution: {integrity: sha512-m2i0dxDtB9mGqhJd714OQpKzGFp9cQbU80kwIBFflOrHdZ2cJzZ61xjGe+vegz/WGsqPec604pUbHKXXIFkNjg==}
+    engines: {node: '>=20.18.0'}
+    peerDependencies:
+      typescript: '>=5.4.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+    dependencies:
+      '@solana/addresses': 8.6.0
+      '@solana/codecs-core': 8.6.0
+      '@solana/codecs-data-structures': 8.6.0
+      '@solana/codecs-numbers': 8.6.0
+      '@solana/codecs-strings': 8.6.0
+      '@solana/errors': 8.6.0
+      '@solana/functional': 8.6.0
+      '@solana/instructions': 8.6.0
+      '@solana/keys': 8.6.0
+      '@solana/nominal-types': 8.6.0
+      '@solana/rpc-types': 8.6.0
+      '@solana/transaction-messages': 8.6.0
+    transitivePeerDependencies:
+      - fastestsmallesttextencoderdecoder
+    dev: false
+
   /@swc/cli/0.1.65_@swc+core@1.12.14:
     resolution: {integrity: sha512-4NcgsvJVHhA7trDnMmkGLLvWMHu2kSy+qHx6QwRhhJhdiYdNUrhdp+ERxen73sYtaeEOYeLJcWrQ60nzKi6rpg==}
     engines: {node: '>= 12.13'}
@@ -1607,6 +2379,11 @@ packages:
     resolution: {integrity: sha512-zgVZuo2WcZgfUEmsn6eO3kINexW8RAE4maiQ8QNs8CtpPCSyMiYsULR3HQYkm3w8FIA3SberyMJMSldGsW+U3w==}
     engines: {node: ^12.17.0 || ^14.13 || >=16.0.0}
 
+  /chalk/5.6.2:
+    resolution: {integrity: sha512-7NzBL0rN6fMUW+f7A6Io4h40qQlG+xGmtMxfbnH/K7TAtt8JQWVQK+6g0UXKMeVJoyV5EkkNsErQ8pVD3bLHbA==}
+    engines: {node: ^12.17.0 || ^14.13 || >=16.0.0}
+    dev: false
+
   /char-regex/1.0.2:
     resolution: {integrity: sha512-kWWXztvZ5SBQV+eRgKFeh8q5sLuZY2+8WUIzlxWVTg+oGwY14qylx1KbKzHd8P6ZYkAg0xyIDU9JMHhyJMZ1jw==}
     engines: {node: '>=10'}
@@ -1658,6 +2435,11 @@ packages:
   /color-name/1.1.4:
     resolution: {integrity: sha512-dOy+3AuW3a2wNbZHIuMZpTcgjGuLU/uBL/ubcZF9OXbDo8ff4O8yVp5Bf0efS8uEoYo5q4Fx7dY9OgQGXgAsQA==}
     dev: true
+
+  /commander/15.0.0:
+    resolution: {integrity: sha512-z67u4ZhzCL/Tydu1lJARtEZYWbWaN7oYLHbsuzocr6y4N6WZAagG3RQ4FW61V1/0+jImpj293XfrcYnd1qxtPg==}
+    engines: {node: '>=22.12.0'}
+    dev: false
 
   /commander/7.2.0:
     resolution: {integrity: sha512-QrWXB+ZQSVPmIWIhtEO9H+gwHaMGYiF5ChvoJ+K9ZGHG/sVsa6yiesAD1GC/x46sET00Xlwo1u49RVVVzvcSkw==}
@@ -4033,6 +4815,10 @@ packages:
     resolution: {integrity: sha512-9UJ2xGDvQ43tYyVMpuHlsgApydB8ZKfVYTsLDhXkFL/6gfkp+U8xTGdh8pMJv1SpZna0zxG1DwsKZsreLbXBxw==}
     dev: true
 
+  /undici-types/8.14.1:
+    resolution: {integrity: sha512-yzyRonQ9qjBl2nyeY0t5/7K6j54Liqfi7zPRCn+GH1a+sIAUG+PMatjpIeKyZKgphmKmvtl5nX7xa3J6RJMqgQ==}
+    dev: false
+
   /unique-string/3.0.0:
     resolution: {integrity: sha512-VGXBUVwxKMBUznyffQweQABPRRW1vHZAbadFZud4pLFAqRGvv/96vafgjWFqzourzr8YonlQiPgH0YCJfawoGQ==}
     engines: {node: '>=12'}
@@ -4155,6 +4941,19 @@ packages:
       imurmurhash: 0.1.4
       signal-exit: 3.0.7
     dev: true
+
+  /ws/8.23.1:
+    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
+    engines: {node: '>=10.0.0'}
+    peerDependencies:
+      bufferutil: ^4.0.1
+      utf-8-validate: '>=5.0.2'
+    peerDependenciesMeta:
+      bufferutil:
+        optional: true
+      utf-8-validate:
+        optional: true
+    dev: false
 
   /xdg-basedir/5.1.0:
     resolution: {integrity: sha512-GCPAHLvrIH13+c0SuacwvRYj2SxJXQ4kaVTT5xgL3kPrz56XxkF21IGhjSE1+W0aw7gpBWRGXLCPnPby6lSpmQ==}
