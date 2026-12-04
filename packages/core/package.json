@@ -2,6 +2,11 @@
   "name": "@solana-mobile/dapp-store-publishing-tools",
   "version": "1.0.1",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/solana-mobile/dapp-publishing.git",
+    "directory": "packages/core"
+  },
   "type": "module",
   "sideEffects": false,
   "main": "./lib/index.js",
