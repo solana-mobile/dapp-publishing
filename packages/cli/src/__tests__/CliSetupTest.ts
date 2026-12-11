@@ -2,7 +2,14 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { afterEach, beforeEach, describe, expect, test } from "@jest/globals";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  jest,
+  test,
+} from "@jest/globals";
 
 import {
   mainCli,
@@ -153,13 +160,13 @@ describe("CLI surface", () => {
     ).toThrow("`--whats-new` is required.");
   });
 
-  test("new-version validation rejects missing keypair", () => {
+  test("new-version validation does not require a keypair", () => {
     expect(() =>
       validateNewVersionArgs({
         apkUrl: "https://example.com/app.apk",
         whatsNew: "Fixes",
       })
-    ).toThrow("`--keypair` is required.");
+    ).not.toThrow();
   });
 
   test("new-version validation rejects a missing local APK file", () => {
@@ -333,15 +340,82 @@ describe("CLI surface", () => {
     }
   );
 
-  test("resume still reports a keypair that was never supplied", async () => {
+  test("resume does not require a keypair", async () => {
     const options = withRootOptionFallbacks(
       await captureResumeOptions(["resume", "--release-id", "release-1"])
     );
 
     expect(options.keypair).toBeUndefined();
-    expect(() => validateResumeArgs(options)).toThrow(
-      "`--keypair` is required."
-    );
+    expect(() => validateResumeArgs(options)).not.toThrow();
+  });
+
+  async function runResumeAgainstPortal(guardianEnabled: boolean) {
+    process.env[DEFAULT_API_KEY_ENV] = "secret";
+    const procedures: string[] = [];
+    const logged: string[] = [];
+    const fetchSpy = jest
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async (url) => {
+        const procedure = String(url).match(/\/trpc\/([^?]+)/)?.[1] ?? "";
+        procedures.push(procedure);
+        const data =
+          procedure === "publication.getPublicationSession"
+            ? {
+                id: "session-1",
+                releaseId: "release-1",
+                stage: "PreparedForMint",
+              }
+            : procedure === "publication.getGuardianPublishEnabled"
+            ? guardianEnabled
+            : { success: true, hubspotTicketId: "ticket-1", message: "ok" };
+        return new Response(JSON.stringify({ result: { data } }), {
+          status: 200,
+        });
+      });
+    const logSpy = jest
+      .spyOn(console, "log")
+      .mockImplementation((message: unknown) => {
+        logged.push(String(message));
+      });
+
+    try {
+      await mainCli.parseAsync([
+        "node",
+        "dapp-store",
+        "resume",
+        "--release-id",
+        "release-1",
+        "--local-dev",
+      ]);
+    } finally {
+      fetchSpy.mockRestore();
+      logSpy.mockRestore();
+    }
+
+    return { procedures, output: logged.join("\n") };
+  }
+
+  test("resume needs no keypair while Guardian publishing is off", async () => {
+    const { procedures } = await runResumeAgainstPortal(false);
+
+    expect(process.exitCode).toBe(0);
+    expect(procedures).toEqual([
+      "publication.getPublicationSession",
+      "publication.getGuardianPublishEnabled",
+      "publication.submitToStore",
+    ]);
+  });
+
+  test("resume asks for the app wallet keypair while Guardian publishing is on", async () => {
+    const { procedures, output } = await runResumeAgainstPortal(true);
+
+    expect(process.exitCode).toBe(1);
+    expect(output).toContain("`--keypair` is required");
+    expect(output).toContain("app's wallet");
+    expect(procedures).toEqual([
+      "publication.getPublicationSession",
+      "publication.getGuardianPublishEnabled",
+    ]);
   });
 
   test("portal targets default to production when unset", () => {

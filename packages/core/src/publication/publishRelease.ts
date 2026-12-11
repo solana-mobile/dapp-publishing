@@ -1,8 +1,6 @@
-import { createPortalAttestationClient } from "../portal/client/attestationClient.js";
 import type { PortalClientConfig } from "../portal/client/types.js";
 import { createPortalWorkflowClient } from "../portal/client/workflowClient.js";
 import type {
-  PublicationAttestationClient,
   PublicationSigner,
   PublicationSource,
   PublicationWorkflowLogger,
@@ -14,9 +12,8 @@ import {
 } from "../portal/workflow.js";
 import { resolvePortalTargets } from "./portalTargets.js";
 
-export type PortalClient = PublicationWorkflowClient & {
-  attestationClient: PublicationAttestationClient;
-};
+/** Portal client authenticated with a portal API key. */
+export type PortalClient = PublicationWorkflowClient;
 
 export type CreatePortalClientInput = {
   apiKey: string;
@@ -28,6 +25,7 @@ export type CreatePortalClientInput = {
   fetch?: typeof fetch;
 };
 
+/** Creates a portal client; throws `PublishingError` for an invalid or non-HTTPS portal URL. */
 export function createPortalClient(
   input: CreatePortalClientInput
 ): PortalClient {
@@ -38,21 +36,25 @@ export function createPortalClient(
     fetch: input.fetch,
   };
 
-  return {
-    ...createPortalWorkflowClient(config),
-    attestationClient: createPortalAttestationClient(config),
-  };
+  return createPortalWorkflowClient(config);
 }
 
 export type PublishReleaseInput = {
   client: PortalClient;
-  signer: PublicationSigner;
   source: PublicationSource;
   whatsNew: string;
   idempotencyKey?: string;
+  /** The app's wallet. Required when Guardian publishing is on. */
+  signer?: PublicationSigner;
   logger?: PublicationWorkflowLogger;
 };
 
+/**
+ * Uploads the APK, waits for the portal to process it, proposes the release
+ * to Guardian when Guardian publishing is on, and submits the release to the
+ * store. Throws a `SIGNER_REQUIRED` `PublishingError` before uploading when
+ * Guardian publishing is on and no signer is given.
+ */
 export async function publishRelease(
   input: PublishReleaseInput
 ): Promise<PublicationWorkflowResult> {
@@ -63,18 +65,22 @@ export async function publishRelease(
     whatsNew: input.whatsNew,
     idempotencyKey: input.idempotencyKey,
     signer: input.signer,
-    attestationClient: input.client.attestationClient,
   });
 }
 
 export type ResumeReleaseInput = {
   client: PortalClient;
-  signer: PublicationSigner;
   releaseId?: string;
   sessionId?: string;
+  /** The app's wallet. Required when Guardian publishing is on. */
+  signer?: PublicationSigner;
   logger?: PublicationWorkflowLogger;
 };
 
+/**
+ * Submits a release whose publication session stopped before store
+ * submission, proposing it to Guardian first when Guardian publishing is on.
+ */
 export async function resumeRelease(
   input: ResumeReleaseInput
 ): Promise<PublicationWorkflowResult> {
@@ -84,6 +90,5 @@ export async function resumeRelease(
     releaseId: input.releaseId,
     publicationSessionId: input.sessionId,
     signer: input.signer,
-    attestationClient: input.client.attestationClient,
   });
 }

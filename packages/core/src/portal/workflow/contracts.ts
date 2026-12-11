@@ -1,6 +1,4 @@
 import type {
-  PublicationAttestationClient,
-  PublicationBundle,
   PublicationCleanupReleaseInput,
   PublicationCleanupReleaseResult,
   PublicationCreateIngestionSessionInput,
@@ -8,24 +6,27 @@ import type {
   PublicationCreateUploadTargetResult,
   PublicationFinalizeUploadInput,
   PublicationFinalizeUploadResult,
-  PublicationGetBundleInput,
   PublicationGetIngestionSessionInput,
   PublicationGetSessionInput,
   PublicationIngestionSession,
-  PublicationMarkReleaseCollectionAsVerifiedResult,
-  PublicationPreparedReleaseTransaction,
-  PublicationPreparedVerifyCollectionTransaction,
-  PublicationSaveReleaseNftDataInput,
-  PublicationSaveReleaseNftDataResult,
+  PublicationPrepareGuardianReleaseInput,
+  PublicationPrepareGuardianReleaseResult,
   PublicationSession,
   PublicationSigner,
   PublicationSource,
-  PublicationSubmitSignedTransactionResult,
+  PublicationSubmitGuardianTransactionInput,
+  PublicationSubmitGuardianTransactionResult,
   PublicationSubmitToStoreInput,
   PublicationSubmitToStoreResult,
   PublicationWorkflowLogger,
 } from "../types.js";
 
+/**
+ * Portal operations the publication workflow calls, in order: upload the APK,
+ * open an ingestion session, poll it until the release is processed, propose
+ * the release to Guardian when Guardian publishing is on, then submit the
+ * release to the store.
+ */
 export type PublicationWorkflowClient = {
   // Used for presigned-URL uploads; defaults to global fetch.
   fetch?: typeof fetch;
@@ -41,51 +42,25 @@ export type PublicationWorkflowClient = {
   getIngestionSession(
     input: PublicationGetIngestionSessionInput
   ): Promise<PublicationIngestionSession>;
-  getPublicationBundle(
-    input: PublicationGetBundleInput
-  ): Promise<PublicationBundle>;
   getPublicationSession(
     input: PublicationGetSessionInput
   ): Promise<PublicationSession>;
-  prepareReleaseNftTransaction(
-    input: PublicationWorkflowPrepareReleaseTransactionInput
-  ): Promise<PublicationPreparedReleaseTransaction>;
-  submitSignedTransaction(input: {
-    signedTransaction: string;
-    publicationSessionId?: string;
-  }): Promise<PublicationSubmitSignedTransactionResult>;
-  saveReleaseNftData(
-    input: PublicationSaveReleaseNftDataInput
-  ): Promise<PublicationSaveReleaseNftDataResult>;
-  prepareVerifyCollectionTransaction(
-    input: PublicationWorkflowPrepareVerifyTransactionInput
-  ): Promise<PublicationPreparedVerifyCollectionTransaction>;
-  markReleaseCollectionAsVerified(input: {
-    releaseId: string;
-  }): Promise<PublicationMarkReleaseCollectionAsVerifiedResult>;
+  /** Whether the store requires a Guardian proposal before submission. */
+  getGuardianPublishEnabled(): Promise<boolean>;
+  /** Returns the next batch of Guardian transactions; empty once proposed. */
+  prepareGuardianReleaseTransactions(
+    input: PublicationPrepareGuardianReleaseInput
+  ): Promise<PublicationPrepareGuardianReleaseResult>;
+  /** Relays one signed Guardian transaction to the chain. */
+  submitGuardianTransaction(
+    input: PublicationSubmitGuardianTransactionInput
+  ): Promise<PublicationSubmitGuardianTransactionResult>;
   cleanupRelease?(
     input: PublicationCleanupReleaseInput
   ): Promise<PublicationCleanupReleaseResult>;
   submitToStore(
     input: PublicationSubmitToStoreInput
   ): Promise<PublicationSubmitToStoreResult>;
-};
-
-export type PublicationWorkflowPrepareReleaseTransactionInput = {
-  releaseId: string;
-  releaseName: string;
-  releaseMetadataUri: string;
-  appMintAddress: string;
-  publisherAddress: string;
-  payerAddress: string;
-};
-
-export type PublicationWorkflowPrepareVerifyTransactionInput = {
-  dappId: string;
-  nftMintAddress: string;
-  collectionMintAddress: string;
-  collectionAuthority: string;
-  payerAddress: string;
 };
 
 export type PublicationWorkflowOptions = {
@@ -99,15 +74,15 @@ export type PublicationWorkflowInput = {
   source: PublicationSource;
   whatsNew: string;
   idempotencyKey?: string;
-  signer: PublicationSigner;
-  attestationClient: PublicationAttestationClient;
+  /** The app's wallet. Required when Guardian publishing is on. */
+  signer?: PublicationSigner;
 };
 
 export type PublicationResumeInput = {
   publicationSessionId?: string;
   releaseId?: string;
-  signer: PublicationSigner;
-  attestationClient: PublicationAttestationClient;
+  /** The app's wallet. Required when Guardian publishing is on. */
+  signer?: PublicationSigner;
 };
 
 export type PublicationWorkflowPollOptions = Required<
