@@ -68,4 +68,5 @@ dapp-store --apk-file ./app.apk --whats-new "Bug fixes" \
   app already on the Store go live as soon as they are approved.
 - The details are saved on the release before the onchain steps, so
   `dapp-store resume` keeps them. Pass the flags again on `resume` to change
-  them.
+  them; once the release is submitted they can no longer change, and `resume`
+  leaves them as they are.

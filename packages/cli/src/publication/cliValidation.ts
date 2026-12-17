@@ -81,9 +81,24 @@ export function resolveSubmissionDetails(
 
   if (
     reviewInfo.contactEmail &&
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reviewInfo.contactEmail)
+    !/^[^\s@.]+(\.[^\s@.]+)*@[^\s@.]+(\.[^\s@.]+)*\.[a-z]{2,}$/i.test(
+      reviewInfo.contactEmail
+    )
   ) {
     throw new Error("`--review-contact-email` must be an email address.");
+  }
+
+  for (const [flag, value, max] of [
+    ["--review-notes", reviewInfo.notes, 4000],
+    ["--review-activation-code", reviewInfo.activationCode, 200],
+    ["--review-demo-username", reviewInfo.demoUsername, 200],
+    ["The demo password", reviewInfo.demoPassword, 200],
+    ["--review-contact-email", reviewInfo.contactEmail, 320],
+    ["--review-contact-handle", reviewInfo.contactHandle, 200],
+  ] as const) {
+    if (value && value.length > max) {
+      throw new Error(`${flag} must be at most ${max} characters.`);
+    }
   }
 
   let releaseTiming: PublicationSubmissionDetails["releaseTiming"];

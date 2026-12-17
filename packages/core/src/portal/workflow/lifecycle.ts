@@ -25,6 +25,10 @@ import {
   withPublicationBundleIdentifiers,
 } from "./state/bundle.js";
 import { normalizePublicationSession } from "./state/session.js";
+import {
+  checkpointAtLeast,
+  publicationStageToCheckpoint,
+} from "./state/checkpoints.js";
 import { preparePublicationSource } from "./source/preparation.js";
 
 async function saveSubmissionDetailsIfAny(
@@ -444,12 +448,27 @@ export const createPublicationWorkflow = (
         options
       );
 
-      await saveSubmissionDetailsIfAny(
-        client,
-        publicationSession.releaseId,
-        input.submissionDetails,
-        options.logger
-      );
+      if (
+        checkpointAtLeast(
+          publicationSession.checkpoint ??
+            publicationStageToCheckpoint(publicationSession.stage),
+          "submitted"
+        )
+      ) {
+        if (input.submissionDetails) {
+          options.logger?.warn?.(
+            "The release was already submitted, so its review information and release timing were not changed",
+            { releaseId: publicationSession.releaseId }
+          );
+        }
+      } else {
+        await saveSubmissionDetailsIfAny(
+          client,
+          publicationSession.releaseId,
+          input.submissionDetails,
+          options.logger
+        );
+      }
 
       const publicationBundle = await loadPublicationBundle(
         client,

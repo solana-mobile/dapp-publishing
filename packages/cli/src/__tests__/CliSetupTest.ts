@@ -531,6 +531,9 @@ describe("CLI surface", () => {
     [{ releaseAt: "2027-01-15 17:00" }, "time zone"],
     [{ releaseAt: "2026-12-31T00:00:00Z" }, "in the future"],
     [{ reviewContactEmail: "not-an-email" }, "email address"],
+    [{ reviewContactEmail: "dev@x.c" }, "email address"],
+    [{ reviewContactEmail: "a..b@x.com" }, "email address"],
+    [{ reviewNotes: "x".repeat(4001) }, "at most 4000 characters"],
   ])("submission details reject %p", (input, message) => {
     expect(() =>
       resolveSubmissionDetails(input, Date.parse("2027-01-01T00:00:00Z"))
