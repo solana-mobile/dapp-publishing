@@ -5,6 +5,7 @@ import type {
   PublicationAttestationClient,
   PublicationSigner,
   PublicationSource,
+  PublicationSubmissionDetails,
   PublicationWorkflowLogger,
   PublicationWorkflowResult,
 } from "../portal/types.js";
@@ -50,6 +51,7 @@ export type PublishReleaseInput = {
   source: PublicationSource;
   whatsNew: string;
   idempotencyKey?: string;
+  submissionDetails?: PublicationSubmissionDetails;
   logger?: PublicationWorkflowLogger;
 };
 
@@ -62,6 +64,7 @@ export async function publishRelease(
     source: input.source,
     whatsNew: input.whatsNew,
     idempotencyKey: input.idempotencyKey,
+    submissionDetails: input.submissionDetails,
     signer: input.signer,
     attestationClient: input.client.attestationClient,
   });
@@ -72,6 +75,7 @@ export type ResumeReleaseInput = {
   signer: PublicationSigner;
   releaseId?: string;
   sessionId?: string;
+  submissionDetails?: PublicationSubmissionDetails;
   logger?: PublicationWorkflowLogger;
 };
 
@@ -83,6 +87,7 @@ export async function resumeRelease(
   }).resumePublication({
     releaseId: input.releaseId,
     publicationSessionId: input.sessionId,
+    submissionDetails: input.submissionDetails,
     signer: input.signer,
     attestationClient: input.client.attestationClient,
   });

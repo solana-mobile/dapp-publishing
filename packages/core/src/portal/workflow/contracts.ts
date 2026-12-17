@@ -21,6 +21,7 @@ import type {
   PublicationSigner,
   PublicationSource,
   PublicationSubmitSignedTransactionResult,
+  PublicationSubmissionDetails,
   PublicationSubmitToStoreInput,
   PublicationSubmitToStoreResult,
   PublicationWorkflowLogger,
@@ -69,6 +70,9 @@ export type PublicationWorkflowClient = {
   submitToStore(
     input: PublicationSubmitToStoreInput
   ): Promise<PublicationSubmitToStoreResult>;
+  saveSubmissionDetails(
+    input: { releaseId: string } & PublicationSubmissionDetails
+  ): Promise<unknown>;
 };
 
 export type PublicationWorkflowPrepareReleaseTransactionInput = {
@@ -99,6 +103,7 @@ export type PublicationWorkflowInput = {
   source: PublicationSource;
   whatsNew: string;
   idempotencyKey?: string;
+  submissionDetails?: PublicationSubmissionDetails;
   signer: PublicationSigner;
   attestationClient: PublicationAttestationClient;
 };
@@ -106,6 +111,7 @@ export type PublicationWorkflowInput = {
 export type PublicationResumeInput = {
   publicationSessionId?: string;
   releaseId?: string;
+  submissionDetails?: PublicationSubmissionDetails;
   signer: PublicationSigner;
   attestationClient: PublicationAttestationClient;
 };

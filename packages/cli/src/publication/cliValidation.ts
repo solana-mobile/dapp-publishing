@@ -5,6 +5,7 @@ import {
   DEFAULT_LOCAL_PORTAL_URL,
   DEFAULT_PRODUCTION_PORTAL_URL,
   resolvePortalTargets as resolveCorePortalTargets,
+  type PublicationSubmissionDetails,
   type ResolvedPortalTargets,
 } from "@solana-mobile/dapp-store-publishing-tools";
 
@@ -12,10 +13,23 @@ export { DEFAULT_LOCAL_PORTAL_URL, DEFAULT_PRODUCTION_PORTAL_URL };
 export type { ResolvedPortalTargets };
 
 export const DEFAULT_API_KEY_ENV = "DAPP_STORE_API_KEY";
+export const DEFAULT_REVIEW_DEMO_PASSWORD_ENV =
+  "DAPP_STORE_REVIEW_DEMO_PASSWORD";
 export const UPDATED_PUBLISHING_CLI_DOCS_URL =
   "https://docs.solanamobile.com/dapp-store/publishing-cli";
 
-export type NewVersionCliOptions = {
+export type SubmissionDetailsCliOptions = {
+  reviewNotes?: string;
+  reviewActivationCode?: string;
+  reviewDemoUsername?: string;
+  reviewDemoPasswordEnv?: string;
+  reviewContactEmail?: string;
+  reviewContactHandle?: string;
+  releaseTiming?: "manual" | "automatic";
+  releaseAt?: string;
+};
+
+export type NewVersionCliOptions = SubmissionDetailsCliOptions & {
   apkFile?: string;
   apkUrl?: string;
   whatsNew?: string;
@@ -31,7 +45,7 @@ export type NewVersionCliOptions = {
   verbose?: boolean;
 };
 
-export type ResumeCliOptions = {
+export type ResumeCliOptions = SubmissionDetailsCliOptions & {
   releaseId?: string;
   sessionId?: string;
   resumeRelease?: string;
@@ -45,6 +59,73 @@ export type ResumeCliOptions = {
   skipSelfUpdate?: boolean;
   verbose?: boolean;
 };
+
+export function resolveSubmissionDetails(
+  input: SubmissionDetailsCliOptions,
+  now: number = Date.now()
+): PublicationSubmissionDetails | undefined {
+  const demoUsername = input.reviewDemoUsername?.trim() || undefined;
+  const reviewInfo = {
+    notes: input.reviewNotes?.trim() || undefined,
+    activationCode: input.reviewActivationCode?.trim() || undefined,
+    demoUsername,
+    demoPassword: demoUsername
+      ? process.env[
+          input.reviewDemoPasswordEnv ?? DEFAULT_REVIEW_DEMO_PASSWORD_ENV
+        ] || undefined
+      : undefined,
+    contactEmail: input.reviewContactEmail?.trim() || undefined,
+    contactHandle: input.reviewContactHandle?.trim() || undefined,
+  };
+  const hasReviewInfo = Object.values(reviewInfo).some(Boolean);
+
+  if (
+    reviewInfo.contactEmail &&
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reviewInfo.contactEmail)
+  ) {
+    throw new Error("`--review-contact-email` must be an email address.");
+  }
+
+  let releaseTiming: PublicationSubmissionDetails["releaseTiming"];
+  if (input.releaseAt) {
+    if (input.releaseTiming === "manual") {
+      throw new Error(
+        "`--release-at` releases automatically; it cannot be used with `--release-timing manual`."
+      );
+    }
+    const releaseAt = Date.parse(input.releaseAt);
+    if (
+      !/(Z|[+-]\d{2}:\d{2})$/i.test(input.releaseAt) ||
+      Number.isNaN(releaseAt)
+    ) {
+      throw new Error(
+        "`--release-at` must be an ISO 8601 date-time with a time zone, for example 2027-01-15T17:00:00Z."
+      );
+    }
+    if (releaseAt <= now) {
+      throw new Error("`--release-at` must be in the future.");
+    }
+    releaseTiming = {
+      mode: "Automatic",
+      notBefore: new Date(releaseAt).toISOString(),
+    };
+  } else if (input.releaseTiming) {
+    releaseTiming = {
+      mode: input.releaseTiming === "manual" ? "Manual" : "Automatic",
+    };
+  }
+
+  if (!hasReviewInfo && !releaseTiming) {
+    return undefined;
+  }
+
+  return {
+    ...(hasReviewInfo
+      ? { reviewInfo: { ...reviewInfo, signInRequired: Boolean(demoUsername) } }
+      : {}),
+    ...(releaseTiming ? { releaseTiming } : {}),
+  };
+}
 
 export function resolvePortalTargets(input: {
   portalUrl?: string;

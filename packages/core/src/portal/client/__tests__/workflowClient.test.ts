@@ -408,3 +408,29 @@ test("createIngestionSession explains local file permission errors", async () =>
 
   readFileSpy.mockRestore();
 });
+
+test("saveSubmissionDetails posts review info and timing to the portal", async () => {
+  fetchMock.mockResolvedValueOnce(createProcedureResponse({ success: true }));
+
+  const client = createPortalWorkflowClient({
+    apiBaseUrl: "https://portal.example.com/api",
+    apiKey: "portal-key",
+  });
+
+  await client.saveSubmissionDetails({
+    releaseId: "release-1",
+    reviewInfo: { notes: "Use code REVIEW", activationCode: "REVIEW" },
+    releaseTiming: { mode: "Automatic", notBefore: "2027-01-15T17:00:00.000Z" },
+  });
+
+  const [requestUrl, requestInit] = fetchMock.mock.calls[0]!;
+  expect(String(requestUrl)).toContain(
+    "/trpc/publication.saveSubmissionDetails"
+  );
+  expect(requestInit?.method).toBe("POST");
+  expect(JSON.parse(String(requestInit?.body))).toEqual({
+    releaseId: "release-1",
+    reviewInfo: { notes: "Use code REVIEW", activationCode: "REVIEW" },
+    releaseTiming: { mode: "Automatic", notBefore: "2027-01-15T17:00:00.000Z" },
+  });
+});

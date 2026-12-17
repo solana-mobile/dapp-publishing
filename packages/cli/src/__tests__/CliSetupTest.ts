@@ -15,10 +15,12 @@ import {
   DEFAULT_API_KEY_ENV,
   DEFAULT_LOCAL_PORTAL_URL,
   DEFAULT_PRODUCTION_PORTAL_URL,
+  DEFAULT_REVIEW_DEMO_PASSWORD_ENV,
   UPDATED_PUBLISHING_CLI_DOCS_URL,
   formatUpdatedCliUsageError,
   resolveApiKey,
   resolvePortalTargets,
+  resolveSubmissionDetails,
   validateNewVersionArgs,
   validateResumeArgs,
 } from "../publication/cliValidation";
@@ -31,6 +33,7 @@ describe("CLI surface", () => {
     "DAPP_STORE_PORTAL_URL",
     "DAPP_STORE_PORTAL_WEB_URL",
     "DAPP_STORE_PORTAL_API_BASE_URL",
+    DEFAULT_REVIEW_DEMO_PASSWORD_ENV,
   ] as const;
 
   let errorOutput = "";
@@ -448,5 +451,89 @@ describe("CLI surface", () => {
     expect(formatUpdatedCliUsageError("error: unknown option '-k'")).toContain(
       UPDATED_PUBLISHING_CLI_DOCS_URL
     );
+  });
+
+  test("resume falls back to review flags typed before the subcommand", async () => {
+    const options = withRootOptionFallbacks(
+      await captureResumeOptions([
+        "--review-notes",
+        "Use code REVIEW",
+        "--release-timing",
+        "manual",
+        "resume",
+        "--release-id",
+        "release-1",
+      ])
+    );
+
+    expect(options).toMatchObject({
+      reviewNotes: "Use code REVIEW",
+      releaseTiming: "manual",
+    });
+  });
+
+  test("submission details are omitted when no review or timing flag is set", () => {
+    expect(resolveSubmissionDetails({})).toBeUndefined();
+  });
+
+  test("submission details map review flags and read the demo password from env", () => {
+    process.env[DEFAULT_REVIEW_DEMO_PASSWORD_ENV] = "hunter2";
+
+    expect(
+      resolveSubmissionDetails({
+        reviewNotes: " Use code REVIEW ",
+        reviewActivationCode: "REVIEW",
+        reviewDemoUsername: "reviewer",
+        reviewContactEmail: "dev@example.com",
+      })
+    ).toEqual({
+      reviewInfo: {
+        notes: "Use code REVIEW",
+        activationCode: "REVIEW",
+        demoUsername: "reviewer",
+        demoPassword: "hunter2",
+        contactEmail: "dev@example.com",
+        contactHandle: undefined,
+        signInRequired: true,
+      },
+    });
+  });
+
+  test("submission details leave the demo password out without a demo username", () => {
+    process.env[DEFAULT_REVIEW_DEMO_PASSWORD_ENV] = "hunter2";
+
+    expect(
+      resolveSubmissionDetails({ reviewNotes: "notes" })?.reviewInfo
+    ).toMatchObject({ signInRequired: false, demoPassword: undefined });
+  });
+
+  test("submission details map release timing", () => {
+    const now = Date.parse("2027-01-01T00:00:00Z");
+
+    expect(resolveSubmissionDetails({ releaseTiming: "manual" }, now)).toEqual({
+      releaseTiming: { mode: "Manual" },
+    });
+    expect(
+      resolveSubmissionDetails({ releaseAt: "2027-01-15T18:00:00+01:00" }, now)
+    ).toEqual({
+      releaseTiming: {
+        mode: "Automatic",
+        notBefore: "2027-01-15T17:00:00.000Z",
+      },
+    });
+  });
+
+  test.each([
+    [
+      { releaseAt: "2027-01-15T17:00:00Z", releaseTiming: "manual" as const },
+      "cannot be used with",
+    ],
+    [{ releaseAt: "2027-01-15 17:00" }, "time zone"],
+    [{ releaseAt: "2026-12-31T00:00:00Z" }, "in the future"],
+    [{ reviewContactEmail: "not-an-email" }, "email address"],
+  ])("submission details reject %p", (input, message) => {
+    expect(() =>
+      resolveSubmissionDetails(input, Date.parse("2027-01-01T00:00:00Z"))
+    ).toThrow(message);
   });
 });

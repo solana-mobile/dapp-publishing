@@ -416,6 +416,33 @@ export type PublicationSaveReleaseNftDataInput = {
   uploadProviderId?: string;
 };
 
+/** Notes and test access for the reviewers of a release. */
+export type PublicationReviewInfo = {
+  notes?: string;
+  activationCode?: string;
+  signInRequired?: boolean;
+  demoUsername?: string;
+  /** Left out, the portal keeps the previous release's password for the same username. */
+  demoPassword?: string;
+  contactEmail?: string;
+  contactHandle?: string;
+};
+
+/**
+ * When an approved release goes live. Only applies to an app's first go-live:
+ * the Store serves approved updates straight away.
+ */
+export type PublicationReleaseTiming = {
+  mode: "Manual" | "Automatic";
+  /** ISO 8601 with offset; Automatic only. */
+  notBefore?: string;
+};
+
+export type PublicationSubmissionDetails = {
+  reviewInfo?: PublicationReviewInfo;
+  releaseTiming?: PublicationReleaseTiming;
+};
+
 export type PublicationSubmitToStoreInput = {
   releaseId: string;
   whatsNew?: string;
