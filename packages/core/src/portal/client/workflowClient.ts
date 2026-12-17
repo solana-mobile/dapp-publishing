@@ -609,5 +609,14 @@ export function createPortalWorkflowClient(
         "mutation"
       );
     },
+
+    async saveSubmissionDetails(input) {
+      return await callPortalProcedure(
+        config,
+        "publication.saveSubmissionDetails",
+        input,
+        "mutation"
+      );
+    },
   };
 }

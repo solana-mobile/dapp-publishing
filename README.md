@@ -37,3 +37,36 @@ separate RPC URL.
 This means you do not need to pass a dApp id for version publications. The
 portal extracts the APK metadata, matches the Android package name to the
 existing app, and creates the next release for that app.
+
+## Review information and release timing
+
+Tell reviewers how to test the release and choose when it goes live:
+
+```bash
+export DAPP_STORE_REVIEW_DEMO_PASSWORD=...  # only needed with --review-demo-username
+dapp-store --apk-file ./app.apk --whats-new "Bug fixes" \
+  --review-notes "Enter the activation code on the first screen" \
+  --review-activation-code REVIEW \
+  --review-demo-username reviewer@example.com \
+  --review-contact-email team@example.com \
+  --release-at 2027-01-15T17:00:00Z
+```
+
+- `--review-notes`, `--review-activation-code`, `--review-demo-username`,
+  `--review-contact-email` and `--review-contact-handle` are shown to the
+  reviewers. The demo password is read from `DAPP_STORE_REVIEW_DEMO_PASSWORD`
+  (or the variable named by `--review-demo-password-env`), never from a flag.
+  Without one, the portal keeps your previous release's password for the same
+  username.
+- Pass every review flag you want kept: they replace the review information
+  saved for the release, they are not merged with it.
+- `--release-timing manual` waits for you to press **Release now** in the
+  portal after approval; `--release-timing automatic` goes live as soon as it
+  is approved; `--release-at <ISO 8601 date-time>` goes live automatically, no
+  earlier than that time.
+- Release timing only applies before the app first goes live. Updates to an
+  app already on the Store go live as soon as they are approved.
+- The details are saved on the release before the onchain steps, so
+  `dapp-store resume` keeps them. Pass the flags again on `resume` to change
+  them; once the release is submitted they can no longer change, and `resume`
+  leaves them as they are.

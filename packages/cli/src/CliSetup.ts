@@ -15,13 +15,16 @@ import {
 import {
   DEFAULT_API_KEY_ENV,
   DEFAULT_PRODUCTION_PORTAL_URL,
+  DEFAULT_REVIEW_DEMO_PASSWORD_ENV,
   resolveApiKey,
   resolvePortalTargets,
+  resolveSubmissionDetails,
   validateNewVersionArgs,
   validateResumeArgs,
   type NewVersionCliOptions,
   type ResumeCliOptions,
   type ResolvedPortalTargets,
+  type SubmissionDetailsCliOptions,
 } from './publication/cliValidation.js';
 import { createPublicationProgressReporter } from './publication/PublicationProgressReporter.js';
 import { extractPublicationSummaryLines } from './publication/publicationSummary.js';
@@ -36,6 +39,52 @@ import {
 dotenv.config();
 
 export const mainCli = new Command();
+
+const SUBMISSION_DETAIL_OPTION_KEYS = [
+  'reviewNotes',
+  'reviewActivationCode',
+  'reviewDemoUsername',
+  'reviewDemoPasswordEnv',
+  'reviewContactEmail',
+  'reviewContactHandle',
+  'releaseTiming',
+  'releaseAt',
+] as const satisfies readonly (keyof SubmissionDetailsCliOptions)[];
+
+function addSubmissionDetailOptions(command: Command): Command {
+  return command
+    .option('--review-notes <text>', 'Notes for the reviewers of this release')
+    .option(
+      '--review-activation-code <code>',
+      'Activation or invite code reviewers need to use the app',
+    )
+    .option(
+      '--review-demo-username <username>',
+      'Demo account reviewers sign in with (marks sign-in as required)',
+    )
+    .option(
+      '--review-demo-password-env <name>',
+      `Environment variable that contains the demo account password (default: ${DEFAULT_REVIEW_DEMO_PASSWORD_ENV})`,
+    )
+    .option(
+      '--review-contact-email <email>',
+      'Email reviewers can contact about this release',
+    )
+    .option(
+      '--review-contact-handle <handle>',
+      'Other contact for reviewers, such as a Telegram or Discord handle',
+    )
+    .addOption(
+      new Option(
+        '--release-timing <mode>',
+        "When the app goes live after approval; manual waits for 'Release now' in the portal",
+      ).choices(['manual', 'automatic']),
+    )
+    .option(
+      '--release-at <datetime>',
+      'Go live automatically, no earlier than this ISO 8601 date-time (e.g. 2027-01-15T17:00:00Z)',
+    );
+}
 
 mainCli
   .name('dapp-store')
@@ -77,8 +126,8 @@ mainCli
   .option(
     '--verbose',
     'Print detailed publication identifiers as they are emitted',
-  )
-  .action(async () => {
+  );
+addSubmissionDetailOptions(mainCli).action(async () => {
     await runRootAction();
   });
 
@@ -110,8 +159,8 @@ resumeCommand
   .option(
     '--verbose',
     'Print detailed publication identifiers as they are emitted',
-  )
-  .action(runResumeCommand);
+  );
+addSubmissionDetailOptions(resumeCommand).action(runResumeCommand);
 
 mainCli.addHelpText(
   'after',
@@ -121,6 +170,14 @@ mainCli.addHelpText(
     '  dapp-store --apk-file ./app.apk --whats-new "Bug fixes"',
     '  dapp-store --apk-url https://example.com/app.apk --whats-new "Bug fixes"',
     '  dapp-store resume --release-id <release-id> [--session-id <session-id>]',
+    '',
+    'Review information and release timing:',
+    '  dapp-store --apk-file ./app.apk --whats-new "Bug fixes" \\',
+    '    --review-notes "Enter the activation code on the first screen" --review-activation-code REVIEW \\',
+    '    --release-at 2027-01-15T17:00:00Z',
+    `  The demo account password is read from ${DEFAULT_REVIEW_DEMO_PASSWORD_ENV} (or --review-demo-password-env).`,
+    '  Left unset, the portal keeps the password of your previous release for the same username.',
+    '  Release timing only applies before the app first goes live; updates go live as soon as they are approved.',
     '',
     'Portal:',
     '  Set DAPP_STORE_PORTAL_URL to the portal origin (for example https://staging.publish.solanamobile.com).',
@@ -168,6 +225,12 @@ export function withRootOptionFallbacks(
     rpcUrl: options.rpcUrl ?? rootOptions.rpcUrl,
     skipSelfUpdate: options.skipSelfUpdate ?? rootOptions.skipSelfUpdate,
     verbose: options.verbose ?? rootOptions.verbose,
+    ...Object.fromEntries(
+      SUBMISSION_DETAIL_OPTION_KEYS.map((key) => [
+        key,
+        options[key] ?? rootOptions[key],
+      ]),
+    ),
   };
 }
 
@@ -188,6 +251,7 @@ async function runRootAction() {
 
     validateNewVersionArgs(options);
     enforceSelfUpdatePolicy(options);
+    const submissionDetails = resolveSubmissionDetails(options);
 
     const targets = resolvePortalTargets(options);
     const apiKey = await resolveApiKey(options);
@@ -216,11 +280,14 @@ async function runRootAction() {
       const result = await runPublicationWorkflow({
         mode: 'new-version',
         client: clients.workflowClient,
-        input: buildNewVersionWorkflowInput(
-          options,
-          signer,
-          clients.attestationClient,
-        ),
+        input: {
+          ...buildNewVersionWorkflowInput(
+            options,
+            signer,
+            clients.attestationClient,
+          ),
+          submissionDetails,
+        },
         options: {
           logger: progress.logger,
         },
@@ -239,6 +306,7 @@ async function runResumeAction(options: ResumeCliOptions) {
   await runWithUserFacingErrors(async () => {
     validateResumeArgs(options);
     enforceSelfUpdatePolicy(options);
+    const submissionDetails = resolveSubmissionDetails(options);
 
     const targets = resolvePortalTargets(options);
     const apiKey = await resolveApiKey(options);
@@ -259,11 +327,14 @@ async function runResumeAction(options: ResumeCliOptions) {
       const result = await runPublicationWorkflow({
         mode: 'resume',
         client: clients.workflowClient,
-        input: buildResumeWorkflowInput(
-          options,
-          signer,
-          clients.attestationClient,
-        ),
+        input: {
+          ...buildResumeWorkflowInput(
+            options,
+            signer,
+            clients.attestationClient,
+          ),
+          submissionDetails,
+        },
         options: {
           logger: progress.logger,
         },

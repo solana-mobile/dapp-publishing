@@ -5,6 +5,8 @@ import type {
   PublicationCleanupReleaseResult,
   PublicationGetSessionInput,
   PublicationSession,
+  PublicationSubmissionDetails,
+  PublicationWorkflowLogger,
 } from "../types.js";
 import type {
   PublicationResumeInput,
@@ -23,7 +25,34 @@ import {
   withPublicationBundleIdentifiers,
 } from "./state/bundle.js";
 import { normalizePublicationSession } from "./state/session.js";
+import {
+  checkpointAtLeast,
+  publicationStageToCheckpoint,
+} from "./state/checkpoints.js";
 import { preparePublicationSource } from "./source/preparation.js";
+
+async function saveSubmissionDetailsIfAny(
+  client: PublicationWorkflowClient,
+  releaseId: string,
+  details: PublicationSubmissionDetails | undefined,
+  logger: PublicationWorkflowLogger | undefined
+) {
+  if (!details?.reviewInfo && !details?.releaseTiming) {
+    return;
+  }
+
+  logWorkflowInfo(logger, "Saving review information and release timing", {
+    step: "submission.details",
+    status: "running",
+    releaseId,
+  });
+  await client.saveSubmissionDetails({ releaseId, ...details });
+  logWorkflowInfo(logger, "Review information and release timing saved", {
+    step: "submission.details",
+    status: "complete",
+    releaseId,
+  });
+}
 
 function normalizeWorkflowError(error: unknown): Error {
   return error instanceof Error ? error : new Error(String(error));
@@ -298,6 +327,13 @@ export const createPublicationWorkflow = (
         }
         createdReleaseId = releaseId;
 
+        await saveSubmissionDetailsIfAny(
+          client,
+          releaseId,
+          input.submissionDetails,
+          options.logger
+        );
+
         const readyPublicationSession = readySession.publicationSession
           ? normalizePublicationSession(readySession.publicationSession)
           : undefined;
@@ -411,6 +447,28 @@ export const createPublicationWorkflow = (
         },
         options
       );
+
+      if (
+        checkpointAtLeast(
+          publicationSession.checkpoint ??
+            publicationStageToCheckpoint(publicationSession.stage),
+          "submitted"
+        )
+      ) {
+        if (input.submissionDetails) {
+          options.logger?.warn?.(
+            "The release was already submitted, so its review information and release timing were not changed",
+            { releaseId: publicationSession.releaseId }
+          );
+        }
+      } else {
+        await saveSubmissionDetailsIfAny(
+          client,
+          publicationSession.releaseId,
+          input.submissionDetails,
+          options.logger
+        );
+      }
 
       const publicationBundle = await loadPublicationBundle(
         client,
