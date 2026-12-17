@@ -521,6 +521,14 @@ describe("CLI surface", () => {
         notBefore: "2027-01-15T17:00:00.000Z",
       },
     });
+    expect(
+      resolveSubmissionDetails({ releaseAt: "2028-02-29T09:30-05:00" }, now)
+    ).toEqual({
+      releaseTiming: {
+        mode: "Automatic",
+        notBefore: "2028-02-29T14:30:00.000Z",
+      },
+    });
   });
 
   test.each([
@@ -529,6 +537,8 @@ describe("CLI surface", () => {
       "cannot be used with",
     ],
     [{ releaseAt: "2027-01-15 17:00" }, "time zone"],
+    [{ releaseAt: "2027-02-30T17:00:00Z" }, "time zone"],
+    [{ releaseAt: "2027-01-15T24:00:00Z" }, "time zone"],
     [{ releaseAt: "2026-12-31T00:00:00Z" }, "in the future"],
     [{ reviewContactEmail: "not-an-email" }, "email address"],
     [{ reviewContactEmail: "dev@x.c" }, "email address"],

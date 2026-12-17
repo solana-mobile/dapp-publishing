@@ -108,10 +108,18 @@ export function resolveSubmissionDetails(
         "`--release-at` releases automatically; it cannot be used with `--release-timing manual`."
       );
     }
+    const parts =
+      /^(\d{4})-(\d{2})-(\d{2})T([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/i.exec(
+        input.releaseAt
+      );
     const releaseAt = Date.parse(input.releaseAt);
+    const [year, month, day] = (parts ?? []).slice(1, 4).map(Number);
+    const calendarDate = new Date(Date.UTC(year, month - 1, day));
     if (
-      !/(Z|[+-]\d{2}:\d{2})$/i.test(input.releaseAt) ||
-      Number.isNaN(releaseAt)
+      !parts ||
+      Number.isNaN(releaseAt) ||
+      calendarDate.getUTCMonth() !== month - 1 ||
+      calendarDate.getUTCDate() !== day
     ) {
       throw new Error(
         "`--release-at` must be an ISO 8601 date-time with a time zone, for example 2027-01-15T17:00:00Z."
